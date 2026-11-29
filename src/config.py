@@ -81,8 +81,15 @@ COR_FORA_DA_BOLHA = (255, 255, 255)
 CARACTERE_PAREDE = "#"
 CARACTERE_LIVRE = "."
 CARACTERE_INICIO = "S"
+CARACTERE_PORTA = "P"
+
+# ---------------- Porta e fases ----------------
+DIVERSIDADE_PORTA = 60            # a porta só abre com diversidade igual ou maior que isto
+COR_PORTA_ABERTA = (46, 204, 113)     # verde
+COR_PORTA_FECHADA = (231, 76, 60)     # vermelho
 
 # ---------------- Arquivos ----------------
 CAMINHO_RECORDE = "data/recorde.txt"
 CAMINHO_FASE_1 = "data/fase1.txt"
+CAMINHOS_FASES = ["data/fase1.txt", "data/fase2.txt"]   # em ordem: a última fase dá a vitória
 CAMINHO_SPRITES = "assets/imagens/spritesheet.bmp"

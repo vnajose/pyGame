@@ -1,6 +1,6 @@
 import random
 
-from src.config import CATEGORIAS
+from src.config import CATEGORIAS, DIVERSIDADE_PORTA
 from src.recomendacao import (
     criar_pesos_iniciais,
     reforcar_categoria,
@@ -11,6 +11,7 @@ from src.recomendacao import (
     calcular_diversidade,
     intervalo_por_diversidade,
     gerar_comidas,
+    porta_aberta,
 )
 
 
@@ -105,3 +106,21 @@ def test_comidas_em_celulas_livres_sem_repetir_e_fora_da_cobra():
     for posicao in posicoes:
         assert posicao in livres
         assert posicao not in cobra
+
+
+# --- Porta -----------------------------------------------------------
+
+def test_porta_abre_com_diversidade_no_limite():
+    """Diversidade exatamente igual ao limite já abre a porta."""
+    assert porta_aberta(DIVERSIDADE_PORTA) is True
+
+
+def test_porta_abre_com_diversidade_alta():
+    """Diversidade máxima abre a porta."""
+    assert porta_aberta(100) is True
+
+
+def test_porta_fechada_com_diversidade_baixa():
+    """Abaixo do limite a porta fica fechada (preso na bolha)."""
+    assert porta_aberta(DIVERSIDADE_PORTA - 1) is False
+    assert porta_aberta(20) is False
