@@ -2,7 +2,7 @@
 
 Este documento registra cada tarefa feita no projeto **Bolha**: o que foi feito, como o código ficou e como a arquitetura evoluiu. Ele é atualizado ao final de toda tarefa, para que o grupo possa revisar e entender cada mudança antes de cada entrega.
 
-- Integrantes: José Venâncio de Carvalho Freitas, Yudy Samuell Magalhães Ramos, Lucas Dutra Figueiredo e Heithor Faustino Nunes dos Santos
+- Integrantes: José Venâncio de Carvalho Freitas, Yudy Samuell Magalhães Ramos e Heithor Faustino Nunes dos Santos. Lucas Dutra Figueiredo participou da Entrega 1 e saiu do grupo antes da Entrega 2.
 - Repositório: https://github.com/vnajose/pyGame
 - Disciplina: Introdução a Algoritmos, Engenharia de Software, PUC Minas, Coração Eucarístico, noite, 2026/2
 
@@ -10,29 +10,44 @@ Este documento registra cada tarefa feita no projeto **Bolha**: o que foi feito,
 
 | Etapa | Prazo | Situação |
 |---|---|---|
-| Entrega 1: proposta em `docs/proposta.MD` | 15/11/2026 | Proposta aprovada e publicada no GitHub. Faltam os nomes dos integrantes e o envio do zip no Canvas |
-| Atividade individual: docstrings e testes | 14 ou 15/11/2026 | Fora deste repositório. Cada integrante faz a sua |
-| Entrega 2: versão parcial executável | 22/11/2026 | Não iniciada |
-| Entrega 3: jogo completo, documentação e testes | 29/11/2026 | Não iniciada |
-| Apresentação | Semana de 30/11/2026 | Não iniciada |
+| Entrega 1: proposta em `docs/proposta.MD` | 15/11/2026 | Concluída. Proposta aprovada, publicada no GitHub e enviada no Canvas |
+| Atividade individual: docstrings e testes | 14 ou 15/11/2026 | Fora deste repositório. Cada integrante fez a sua |
+| Entrega 2: versão parcial executável | 22/11/2026 | Concluída. Algoritmo de recomendação, loop principal, mapa da fase 1 e desenho (Tarefas 4 e 5) |
+| Entrega 3: jogo completo, documentação e testes | 29/11/2026 | Em fechamento. Porta, troca de fase, vitória, testes e documentação (Tarefas 6 e 7). Faltam os arquivos listados em Pendências |
+| Apresentação | Semana de 30/11/2026 | A preparar |
 
 As entregas são feitas no Canvas, enviando o repositório em arquivo zip.
 
 ## Estado atual da arquitetura
 
-O código ainda é o do template oficial. Nenhum arquivo de `src/` foi alterado.
+O jogo segue a organização planejada na seção 15 da proposta, com duas diferenças: não existe `data/categorias.csv`, porque as categorias ficaram em `src/config.py`, e há 2 fases em vez de 3.
 
 ```text
-main.py              -> chama executar_jogo()
-src/jogo.py          -> loop principal (exemplo do template: jogador, gema e morcego)
-src/config.py        -> constantes de tela, cores e caminhos
-src/funcoes.py       -> funções puras: pontos, dano, derrota, limite e colisão
-src/sprites.py       -> recorte da spritesheet
-src/dados.py         -> leitura e gravação do recorde
-tests/test_logica.py -> 6 testes das funções puras
+main.py                     -> chama executar_jogo()
+src/config.py               -> todas as constantes: grid, regras, categorias, pesos, diversidade, velocidades, cores, porta e caminhos
+src/jogo.py                 -> loop principal, estados (início, jogando, pausa, fim e vitória), controles, passo da cobra e troca de fase
+src/funcoes.py              -> regras puras da cobra: movimento, colisões, porta, pontos, vidas e vitória
+src/recomendacao.py         -> o "algoritmo": pesos, sorteio, diversidade, velocidade, porta aberta e geração das comidas
+src/dados.py                -> leitura e validação dos mapas, início, porta e células livres, e recorde
+src/desenho.py              -> desenho do mapa, da porta, da cobra, das comidas e do painel
+src/sprites.py              -> recorte da spritesheet, mantido do template
+data/fase1.txt, fase2.txt   -> mapas das fases (# parede, . livre, S início, P porta)
+data/recorde.txt            -> melhor pontuação
+tests/test_funcoes.py       -> 24 testes das regras da cobra
+tests/test_recomendacao.py  -> 17 testes do algoritmo
 ```
 
-A arquitetura planejada para o jogo está na seção 15 da proposta.
+**Como os módulos conversam.** O `jogo.py` guarda o estado da partida em um dicionário (`fase`, `cobra`, `direcao`, `comidas`, `pesos`, `historico`, `pontos`, `vidas`). A cada passo, `dar_um_passo()` usa `funcoes.py` para mover a cobra e testar colisões, `recomendacao.py` para decidir se a porta está aberta e gerar as comidas, e `dados.py` para saber onde estão o início e as células livres. O `desenho.py` só lê o estado e desenha. Nenhuma regra depende do Pygame, por isso pode ser testada com `pytest`.
+
+**`src/funcoes.py`** (Heithor, Entrega 3): `criar_cobra_inicial`, `eh_direcao_oposta`, `proxima_posicao`, `mover_cobra` (devolve uma lista nova, sem alterar a original), `fora_do_mapa`, `bateu_na_parede`, `bateu_na_porta`, `bateu_no_corpo`, `encontrar_comida`, `calcular_pontos`, `calcular_pontos_comida` (10, ou 15 para a comida "fora da bolha"), `tomar_dano`, `jogador_perdeu` e `venceu(fase_atual, total_fases)`.
+
+**`src/recomendacao.py`** (Heithor, Entregas 2 e 3): `criar_pesos_iniciais`, `reforcar_categoria` (+3 no peso e entrada no histórico), `escolher_categoria(pesos, sorteio)` (função pura, recebe o número aleatório), `categoria_menor_peso`, `categoria_favorita`, `porcentagem_categoria`, `calcular_diversidade`, `intervalo_por_diversidade`, `sortear_posicoes`, `gerar_comidas` (2 comidas pelos pesos e 1 "fora da bolha", da categoria de menor peso) e `porta_aberta(diversidade)`.
+
+**`src/dados.py`** (Yudy, Entrega 2): `salvar_recorde`, `carregar_recorde`, `carregar_mapa` (valida 27 linhas por 40 colunas, caracteres válidos, um único `S` e paredes nas bordas), `encontrar_inicio`, `listar_celulas_livres` e `encontrar_porta`.
+
+**`src/desenho.py`** (Yudy, Entrega 2): `desenhar_mapa`, `desenhar_cobra`, `desenhar_comidas` (cor e letra da categoria, contorno branco na comida "fora da bolha"), `desenhar_painel` (pontos, vidas, fase, barra de diversidade e a frase do algoritmo) e `desenhar_porta` (verde aberta, vermelha fechada). Se `desenhar_grafico_feed` existir, o `jogo.py` usa o gráfico na tela final. Se não, mostra a contagem do feed em texto.
+
+**`src/jogo.py`** (Heithor, Entregas 2 e 3, com integração do Yudy): `carregar_fases`, `nova_partida`, `colocar_cobra_no_inicio`, `perder_vida`, `passar_pela_porta`, `dar_um_passo`, as telas de início (com as regras), jogo, pausa, fim e vitória, e o loop `executar_jogo()`. A cobra anda por passos: o tempo dos quadros se acumula até chegar ao intervalo dado pela diversidade.
 
 ---
 
@@ -112,10 +127,78 @@ A arquitetura planejada para o jogo está na seção 15 da proposta.
 
 ---
 
+### Tarefa 4: saída do Lucas e redivisão do trabalho (antes de 22/11/2026)
+
+**O que foi feito**
+
+- Lucas Dutra Figueiredo saiu do grupo antes da Entrega 2. Ele participou da Entrega 1 e ficaria com movimento da cobra, colisões e vidas (`src/funcoes.py`).
+- O grupo seguiu com três integrantes. A parte do Lucas foi coberta primeiro por um plano B provisório e depois assumida pelo Heithor na Entrega 3.
+
+| Integrante | Parte |
+|---|---|
+| Heithor | Algoritmo de recomendação, loop principal, regras da cobra, porta, fases e testes |
+| Yudy | Mapas, leitura de arquivos e desenho |
+| José | Documentação, entregas no Canvas e apresentação |
+
+---
+
+### Tarefa 5: Entrega 2, versão parcial executável (22/11/2026)
+
+**O que foi feito**
+
+- **Heithor** (branch `recomendacao`, PR #1): criou `src/recomendacao.py` com o algoritmo de pesos, a diversidade, a velocidade do modo vício e a geração das comidas, com 14 testes em `tests/test_recomendacao.py`. Reescreveu o `src/jogo.py` com o loop principal, os estados e os controles e passou todos os números do jogo para `src/config.py`. Criou `src/provisorio.py`, um plano B com versões simples das partes ainda não entregues, para o jogo rodar enquanto isso.
+- **Yudy** (branch `yudy`): criou `data/fase1.txt`, a leitura e validação do mapa em `src/dados.py` e o desenho do mapa, da cobra, das comidas e do painel em `src/desenho.py`. Depois integrou o mapa e o desenho ao `jogo.py`, no lugar do plano B.
+
+**Como ficou o código:** o jogo abre a janela, a cobra anda pelo mapa da fase 1, come as comidas, e o painel mostra pontos, vidas, diversidade e a frase do algoritmo. A cobra acelera com diversidade baixa.
+
+**Decisões técnicas**
+
+- O sorteio recebe um gerador (`random` no jogo, `random.Random(semente)` nos testes), para os testes darem sempre o mesmo resultado.
+- Todas as constantes ficaram em `src/config.py`, sem números soltos no código.
+- As categorias, cores e letras ficaram em `config.py` e não em `data/categorias.csv`. O arquivo não foi criado.
+
+---
+
+### Tarefa 6: Entrega 3, porta, troca de fase e vitória (29/11/2026)
+
+**O que foi feito**
+
+- **Heithor**: reescreveu `src/funcoes.py` com as regras da cobra (movimento, colisões, porta, pontos, vidas e vitória), substituindo as funções do template. Criou 24 testes em `tests/test_funcoes.py`, que substituem o `test_logica.py` do template. Incluiu `porta_aberta()` no algoritmo e, no `jogo.py`, a porta, a troca de fase e as telas de fim e de vitória com o feed. Removeu o `src/provisorio.py`, que não era mais necessário.
+- A tela inicial passou a mostrar as regras do jogo. Uma primeira versão ficou no commit "Adiciona regras do jogo na tela inicial" (25/11, branch `yudy`), que não entrou na `main`. A versão da `main` está na lista `REGRAS` do `jogo.py`.
+
+**O que mudou em relação à proposta**
+
+| Proposta | Jogo final | Motivo |
+|---|---|---|
+| +5 pontos ao trocar de categoria | +5 pontos na comida "fora da bolha" | Premia quem sai da bolha de propósito, e não quem só alterna entre duas categorias |
+| 3 fases | 2 fases (`CAMINHOS_FASES` em `config.py`) | Escopo mínimo da seção 13. A fase 3 era melhoria |
+| `data/categorias.csv` | Categorias em `config.py` | Código mais simples e um arquivo a menos para validar |
+| Gráfico do feed em barras | Contagem em texto, com gráfico opcional | O `jogo.py` usa `desenhar_grafico_feed` se ele existir |
+
+**Regras finais:** 3 vidas. Parede, corpo ou porta fechada tiram 1 vida. Comida vale 10 pontos, ou 15 se for a "fora da bolha". A porta abre com diversidade 60 ou mais. Passar pela porta aberta da fase 1 leva à fase 2, e passar pela da fase 2 dá a vitória. Pontos, vidas e feed continuam entre as fases.
+
+---
+
+### Tarefa 7: documentação final (29/11/2026)
+
+**O que foi feito (José)**
+
+- `README.md`: retirada a situação "Entrega 1". Atualizadas as regras (porta, fases, vitória e bônus), os integrantes e os recursos externos (template, pygame-ce, pytest e IA como apoio).
+- `docs/proposta.MD`: preenchidos os nomes. Os pontos que mudaram estão marcados com **[Mudou]**, mantendo o texto original da proposta como registro.
+- `docs/relatorio.md`: cronograma, Tarefas 4 a 7 e arquitetura atualizados.
+
+**Como ficou o código:** nenhuma mudança em `src/`.
+
+---
+
 ## Pendências
 
-- [ ] Preencher os nomes dos integrantes na proposta, no README e neste relatório, e gerar o zip de novo.
+- [x] Preencher os nomes dos integrantes na proposta, no README e neste relatório.
 - [x] Revisar a proposta com o grupo e confirmar as decisões do agente.
 - [x] Publicar no GitHub e gerar o zip para o Canvas.
-- [ ] Enviar o zip no Canvas hoje, 15/11/2026, que é o prazo final.
-- [ ] Cada integrante confere se entregou a atividade individual de docstrings e testes. O enunciado cita 14/11 e 15/11 como prazo.
+- [x] Enviar o zip da Entrega 1 no Canvas.
+- [ ] **Heithor: enviar os arquivos que ficaram fora do commit "Porta, troca de fase e vitória".** Na `main`, o jogo e os testes não rodam: `src/recomendacao.py` está com o conteúdo do `config.py`, faltam `encontrar_porta` em `src/dados.py` e `desenhar_porta` em `src/desenho.py`, falta `data/fase2.txt`, e os mapas precisam ter a porta (`P`), que o `carregar_mapa` também precisa aceitar.
+- [ ] Decidir se a branch `yudy` (commit "Adiciona regras do jogo na tela inicial") ainda precisa de merge ou pode ser apagada, já que a `main` tem a lista `REGRAS`.
+- [ ] Rodar `python main.py` e `python -m pytest` na `main` depois dos ajustes, gerar o zip e enviar a Entrega 3 no Canvas.
+- [ ] Atualizar `src/README.md`, `tests/README.md` e `data/README.md`, que ainda descrevem o template.
+- [ ] Preparar a apresentação da semana de 30/11/2026.

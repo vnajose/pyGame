@@ -4,6 +4,8 @@ Este documento apresenta a proposta inicial do jogo, desenvolvido com **Python e
 
 Eixo temático do enunciado: **Inteligência Artificial no Cotidiano: Aplicações e Uso Responsável**.
 
+> **Nota da versão final (29/11/2026):** esta é a proposta aprovada na Entrega 1, mantida como registro do planejamento. Os trechos marcados com **[Mudou]** indicam o que ficou diferente no jogo entregue: o bônus de pontos, o número de fases e o arquivo de categorias. O histórico completo está em `docs/relatorio.md`.
+
 ## 1. Nome provisório do jogo
 
 **Nome:**
@@ -13,9 +15,9 @@ Eixo temático do enunciado: **Inteligência Artificial no Cotidiano: Aplicaçõ
 ## 2. Integrantes do grupo
 
 - Nome 1: José Venâncio de Carvalho Freitas
-- Nome 2: _(a preencher)_
-- Nome 3: _(a preencher)_
-- Nome 4: _(a preencher)_
+- Nome 2: Yudy Samuell Magalhães Ramos
+- Nome 3: Heithor Faustino Nunes dos Santos
+- Nome 4: Lucas Dutra Figueiredo (participou da Entrega 1 e saiu do grupo antes da Entrega 2)
 
 ## 3. Tema escolhido
 
@@ -43,20 +45,20 @@ Eixo temático do enunciado: **Inteligência Artificial no Cotidiano: Aplicaçõ
 
 > A tela é um grid em que o jogador controla uma cobra que anda sem parar. Na tela há sempre **3 comidas**, cada uma de uma categoria de conteúdo, com cor e letra próprias: Esporte, Música, Games, Ciência e Notícias.
 >
-> Cada comida que a cobra come a faz crescer e ensina o "algoritmo". Duas das três comidas na tela são escolhidas pelo algoritmo, que prefere as categorias mais comidas. A terceira é sempre de uma categoria diferente da favorita, a **comida "fora da bolha"**. Assim o jogador sempre tem uma saída, mas precisa escolher ir atrás dela.
+> Cada comida que a cobra come a faz crescer e ensina o "algoritmo". Duas das três comidas na tela são escolhidas pelo algoritmo, que prefere as categorias mais comidas. A terceira é sempre de uma categoria diferente da favorita, a **comida "fora da bolha"**. Assim o jogador sempre tem uma saída, mas precisa escolher ir atrás dela. **[Mudou]** No jogo final, a comida "fora da bolha" é da categoria de menor peso e aparece com contorno branco.
 >
-> No topo, um painel mostra os pontos, as vidas, a fase, a **barra de diversidade** e a frase "O algoritmo acha que você gosta de: Games (62%)". Depois de algumas comidas, aparece uma **porta** no mapa. Ela só abre com diversidade alta. Passar por ela leva à próxima fase, que tem mais paredes. As fases são lidas de arquivos de texto.
+> No topo, um painel mostra os pontos, as vidas, a fase, a **barra de diversidade** e a frase "O algoritmo acha que você gosta de: Games (62%)". Depois de algumas comidas, aparece uma **porta** no mapa. Ela só abre com diversidade alta. Passar por ela leva à próxima fase, que tem mais paredes. As fases são lidas de arquivos de texto. **[Mudou]** No jogo final, a porta já faz parte do mapa (caractere `P`) e fica verde quando aberta e vermelha quando fechada.
 
 ## 6. Objetivo do jogador
 
 **Objetivo:**
 
-> Passar pela porta das **3 fases** sem perder todas as vidas. Para isso, o jogador precisa manter o feed variado, porque é a diversidade que abre as portas e mantém a cobra controlável.
+> Passar pela porta das **3 fases** sem perder todas as vidas. **[Mudou]** O jogo final tem **2 fases**, o escopo mínimo previsto na seção 13. Para isso, o jogador precisa manter o feed variado, porque é a diversidade que abre as portas e mantém a cobra controlável.
 
 ## 7. Regras principais
 
 - Regra 1: o jogador começa com **3 vidas**. Bater na parede, no próprio corpo ou em uma porta fechada tira **1 vida** e a cobra recomeça a fase com tamanho 3. Os pontos são mantidos.
-- Regra 2: cada comida vale **+10 pontos**. Uma comida de categoria diferente da anterior vale **+5 pontos extras**, o bônus de explorar.
+- Regra 2: cada comida vale **+10 pontos**. Uma comida de categoria diferente da anterior vale **+5 pontos extras**, o bônus de explorar. **[Mudou]** No jogo final, os +5 pontos vão para a comida "fora da bolha" (15 pontos no total). Assim o bônus premia quem sai da bolha de propósito, e não só quem alterna entre duas categorias.
 - Regra 3: o algoritmo começa com **peso 1** para cada categoria. Cada comida que a cobra come soma **+3** ao peso da sua categoria. A chance de uma nova comida ser de uma categoria é o peso dela dividido pela soma dos pesos.
 - Regra 4: a **diversidade** é o número de categorias diferentes entre as **últimas 8 comidas**, vezes 20, de 20 a 100. Até a 5ª comida, ela fica em 100, porque "o algoritmo ainda não te conhece".
 - Regra 5: com diversidade **60 ou mais**, a cobra anda a 8 casas por segundo e a porta fica aberta. Com **40**, anda a 11. Com **20**, entra no **modo vício** e anda a 14. Abaixo de 60, a porta fica fechada e funciona como parede.
@@ -65,7 +67,7 @@ Eixo temático do enunciado: **Inteligência Artificial no Cotidiano: Aplicaçõ
 
 **Condição de vitória:**
 
-> O jogador vence ao passar pela porta aberta da **fase 3**.
+> O jogador vence ao passar pela porta aberta da **fase 3**. **[Mudou]** No jogo final, a vitória é ao passar pela porta aberta da **fase 2**, a última da lista `CAMINHOS_FASES` em `src/config.py`. Pontos, vidas e feed continuam de uma fase para a outra.
 
 ## 9. Condição de derrota ou encerramento
 
@@ -102,7 +104,7 @@ Eixo temático do enunciado: **Inteligência Artificial no Cotidiano: Aplicaçõ
 
 ## 14. Possíveis melhorias, caso haja tempo
 
-- Melhoria 1: a terceira fase e um ranking com os 5 melhores, salvo em `data/ranking.txt`.
+- Melhoria 1: a terceira fase e um ranking com os 5 melhores, salvo em `data/ranking.txt`. **[Mudou]** Não entrou na versão final por falta de tempo.
 - Melhoria 2: efeito visual de "bolha" que fecha as bordas da tela conforme a diversidade cai.
 - Melhoria 3: sons de comida e de porta e uma tela inicial com instruções.
 
@@ -118,10 +120,10 @@ O projeto mantém a estrutura do template oficial e separa as responsabilidades 
 | `src/funcoes.py` | Funções puras de regra: pontos, vidas, próxima posição da cobra, colisões e vitória ou derrota. |
 | `src/recomendacao.py` | O "algoritmo": pesos, sorteio da categoria, reforço da preferência, diversidade, velocidade e porta. |
 | `src/desenho.py` | Desenho do grid, da cobra, das comidas, do painel e do gráfico do feed. |
-| `src/dados.py` | Leitura das fases e das categorias e leitura e gravação do recorde. |
+| `src/dados.py` | Leitura das fases e das categorias e leitura e gravação do recorde. **[Mudou]** Lê só as fases e o recorde. |
 | `src/sprites.py` | Recorte de imagens da spritesheet, mantido do template. |
-| `data/categorias.csv` | Nome, cor e letra de cada categoria. |
-| `data/fase1.txt`, `data/fase2.txt`, `data/fase3.txt` | Mapa de cada fase como matriz de caracteres: `#` parede, `.` livre, `P` porta e `S` início da cobra. |
+| `data/categorias.csv` | Nome, cor e letra de cada categoria. **[Mudou]** Não foi usado. As categorias, cores e letras ficaram em `src/config.py` (`CATEGORIAS`, `CORES_CATEGORIAS` e `LETRAS_CATEGORIAS`), o que deixou o código mais simples. |
+| `data/fase1.txt`, `data/fase2.txt`, `data/fase3.txt` | Mapa de cada fase como matriz de caracteres: `#` parede, `.` livre, `P` porta e `S` início da cobra. **[Mudou]** Só `fase1.txt` e `fase2.txt`. |
 | `data/recorde.txt` | Melhor pontuação. |
 | `tests/` | Testes `pytest` das regras e do algoritmo de recomendação. |
 
@@ -145,7 +147,8 @@ Conceitos da disciplina previstos: variáveis, entrada pelo teclado, saída na t
 - `pytest` para os testes.
 - Fonte padrão do Pygame, sem arquivo externo.
 - Cobra, comidas, portas e gráfico desenhados com `pygame.draw`, sem imagens externas no escopo mínimo.
-- Os mapas das fases e a lista de categorias serão escritos pelo grupo.
+- Os mapas das fases e a lista de categorias serão escritos pelo grupo. **[Mudou]** A lista de categorias ficou em `src/config.py`, e não em arquivo.
+- **[Mudou]** A biblioteca usada foi o pygame-ce (Pygame Community Edition). Ferramentas de IA foram usadas como apoio, como previsto na seção 17. Os recursos finais estão listados no `README.md`.
 - Qualquer imagem, som, fonte, código ou tutorial externo usado será listado no `README.md`, com origem e licença.
 
 ## 17. Declaração de originalidade
@@ -153,4 +156,5 @@ Conceitos da disciplina previstos: variáveis, entrada pelo teclado, saída na t
 Declaramos que a proposta do jogo **Bolha** é original e foi elaborada para esta disciplina no semestre 2026/2. O estilo Snake é clássico, mas as mecânicas de recomendação, diversidade, modo vício e portas foram criadas pelo grupo para o tema. O jogo não reutiliza jogos de semestres anteriores e não é cópia de tutoriais ou repositórios prontos. O ponto de partida é o template oficial da disciplina. Ferramentas de IA podem ser usadas como apoio no desenvolvimento. Todo recurso externo será identificado no `README.md`, e cada integrante é capaz de explicar as partes que desenvolveu.
 
 - José Venâncio de Carvalho Freitas
-- _(demais integrantes)_
+- Yudy Samuell Magalhães Ramos
+- Heithor Faustino Nunes dos Santos
