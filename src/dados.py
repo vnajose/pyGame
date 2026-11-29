@@ -5,7 +5,8 @@ from src.config import (
     LINHAS,
     CARACTERE_PAREDE,
     CARACTERE_LIVRE,
-    CARACTERE_INICIO
+    CARACTERE_INICIO,
+    CARACTERE_PORTA,
 )
 
 
@@ -55,7 +56,8 @@ def carregar_mapa(caminho_arquivo=CAMINHO_FASE_1):
     caracteres_validos = {
         CARACTERE_PAREDE,
         CARACTERE_LIVRE,
-        CARACTERE_INICIO
+        CARACTERE_INICIO,
+        CARACTERE_PORTA,
     }
 
     for linha in mapa:
@@ -75,16 +77,18 @@ def carregar_mapa(caminho_arquivo=CAMINHO_FASE_1):
         )
 
     if any(
-        caractere != CARACTERE_PAREDE for caractere in mapa[0]
+        caractere not in (CARACTERE_PAREDE, CARACTERE_PORTA)
+        for caractere in mapa[0]
     ) or any(
-        caractere != CARACTERE_PAREDE for caractere in mapa[-1]
+        caractere not in (CARACTERE_PAREDE, CARACTERE_PORTA)
+        for caractere in mapa[-1]
     ):
         raise ValueError("O mapa deve possuir paredes nas bordas.")
 
     for linha in mapa:
         if (
-            linha[0] != CARACTERE_PAREDE
-            or linha[-1] != CARACTERE_PAREDE
+            linha[0] not in (CARACTERE_PAREDE, CARACTERE_PORTA)
+            or linha[-1] not in (CARACTERE_PAREDE, CARACTERE_PORTA)
         ):
             raise ValueError("O mapa deve possuir paredes nas laterais.")
 
@@ -99,6 +103,16 @@ def encontrar_inicio(mapa):
                 return numero_coluna, numero_linha
 
     raise ValueError("O ponto de início (S) não foi encontrado.")
+
+
+def encontrar_porta(mapa):
+    """Encontra a porta e retorna sua posição (coluna, linha)."""
+    for numero_linha, linha in enumerate(mapa):
+        for numero_coluna, caractere in enumerate(linha):
+            if caractere == CARACTERE_PORTA:
+                return numero_coluna, numero_linha
+
+    raise ValueError("A porta (P) não foi encontrada.")
 
 
 def listar_celulas_livres(mapa):

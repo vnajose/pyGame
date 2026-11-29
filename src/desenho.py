@@ -18,7 +18,9 @@ from src.config import (
     CATEGORIAS,
     CORES_CATEGORIAS,
     LETRAS_CATEGORIAS,
-    CARACTERE_PAREDE
+    CARACTERE_PAREDE,
+    COR_PORTA_ABERTA,
+    COR_PORTA_FECHADA,
 )
 
 
@@ -52,6 +54,13 @@ def desenhar_mapa(tela, mapa):
                     retangulo,
                     1
                 )
+
+
+def desenhar_porta(tela, posicao, aberta):
+    """Desenha a porta na célula informada, verde aberta e vermelha fechada."""
+    retangulo = _retangulo_da_celula(posicao)
+    cor = COR_PORTA_ABERTA if aberta else COR_PORTA_FECHADA
+    pygame.draw.rect(tela, cor, retangulo.inflate(-2, -2), border_radius=3)
 
 
 def desenhar_cobra(tela, cobra):
@@ -116,7 +125,8 @@ def desenhar_painel(
     vidas,
     diversidade,
     favorita,
-    porcentagem
+    porcentagem,
+    fase=1,
 ):
     """Desenha o painel superior com as informações da partida."""
     pygame.draw.rect(
@@ -159,6 +169,9 @@ def desenhar_painel(
 
     tela.blit(texto_diversidade, (430, 18))
 
+    texto_fase = fonte.render(f"Fase: {fase}", True, COR_TEXTO)
+    tela.blit(texto_fase, (583, 18))
+
     # Limita a diversidade ao intervalo de 0 a 100.
     valor_barra = max(0, min(100, diversidade))
 
@@ -197,3 +210,19 @@ def desenhar_painel(
         fundo_barra,
         1
     )
+
+
+def desenhar_grafico_feed(tela, fonte, historico):
+    """Desenha barras com a quantidade de conteúdos de cada categoria."""
+    titulo = fonte.render("Seu feed:", True, COR_TEXTO)
+    tela.blit(titulo, titulo.get_rect(center=(LARGURA_TELA // 2, 190)))
+
+    maior_quantidade = max(1, *(historico.count(categoria) for categoria in CATEGORIAS))
+    largura_maxima = 360
+    for indice, categoria in enumerate(CATEGORIAS):
+        quantidade = historico.count(categoria)
+        y = 225 + indice * 48
+        texto = fonte.render(f"{categoria}: {quantidade}", True, COR_TEXTO)
+        tela.blit(texto, (120, y))
+        barra = pygame.Rect(300, y + 3, int(largura_maxima * quantidade / maior_quantidade), 18)
+        pygame.draw.rect(tela, CORES_CATEGORIAS.get(categoria, COR_TEXTO), barra)
