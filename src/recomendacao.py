@@ -1,95 +1,163 @@
-# Configurações centrais do jogo Bolha.
-# Todos os números do jogo ficam aqui, para não haver "números soltos" no resto do código.
+"""O "algoritmo de recomendação" do jogo Bolha.
 
-# ---------------- Tela e grid ----------------
-TAMANHO_CELULA = 20          # tamanho de cada casa do grid, em pixels
-COLUNAS = 40                 # quantidade de casas na horizontal
-LINHAS = 27                  # quantidade de casas na vertical
-ALTURA_PAINEL = 60           # faixa no topo da tela para pontos, vidas e diversidade
+Todas as funções são puras: recebem dados, devolvem um resultado e não usam Pygame.
+Assim elas podem ser testadas com pytest sem abrir a janela do jogo.
+"""
 
-LARGURA_TELA = COLUNAS * TAMANHO_CELULA                   # 800 px
-ALTURA_TELA = LINHAS * TAMANHO_CELULA + ALTURA_PAINEL     # 600 px
-FPS = 60
+import random
 
-TITULO_JOGO = "Bolha"
+from src.config import (
+    PESO_INICIAL,
+    REFORCO_PESO,
+    QUANTIDADE_COMIDAS_ALGORITMO,
+    JANELA_DIVERSIDADE,
+    COMIDAS_PARA_CONHECER,
+    PONTOS_POR_CATEGORIA,
+    DIVERSIDADE_MAXIMA,
+    DIVERSIDADE_PORTA,
+    VELOCIDADES,
+    MILISSEGUNDOS_POR_SEGUNDO,
+    INTERVALO_MINIMO_MS,
+)
 
-# ---------------- Regras gerais ----------------
-VIDAS_INICIAIS = 3
-TAMANHO_INICIAL_COBRA = 3
-PONTOS_POR_COMIDA = 10
-BONUS_PONTOS = 5
 
-# ---------------- Categorias de conteúdo ----------------
-CATEGORIAS = ["Esporte", "Música", "Games", "Ciência", "Notícias"]
+def criar_pesos_iniciais(categorias):
+    """Cria o dicionário de pesos com todas as categorias iguais (algoritmo neutro)."""
+    pesos = {}
+    for categoria in categorias:
+        pesos[categoria] = PESO_INICIAL
+    return pesos
 
-CORES_CATEGORIAS = {
-    "Esporte": (230, 126, 34),    # laranja
-    "Música": (155, 89, 182),     # roxo
-    "Games": (52, 152, 219),      # azul
-    "Ciência": (46, 204, 113),    # verde
-    "Notícias": (231, 76, 60),    # vermelho
-}
 
-LETRAS_CATEGORIAS = {
-    "Esporte": "E",
-    "Música": "M",
-    "Games": "G",
-    "Ciência": "C",
-    "Notícias": "N",
-}
+def reforcar_categoria(pesos, historico, categoria):
+    """Soma o reforço ao peso da categoria comida e a coloca no histórico.
 
-# ---------------- Algoritmo de recomendação ----------------
-PESO_INICIAL = 1                  # todas as categorias começam iguais (algoritmo neutro)
-REFORCO_PESO = 3                  # quanto o peso sobe a cada comida
-QUANTIDADE_COMIDAS_ALGORITMO = 2  # comidas escolhidas pelos pesos (a 3ª é a "fora da bolha")
+    Não altera os originais: devolve uma cópia nova de pesos e de histórico.
+    """
+    novos_pesos = dict(pesos)
+    novos_pesos[categoria] = novos_pesos[categoria] + REFORCO_PESO
 
-# ---------------- Diversidade ----------------
-JANELA_DIVERSIDADE = 8            # olha as últimas 8 comidas
-COMIDAS_PARA_CONHECER = 5         # até a 5ª comida a diversidade fica em 100
-PONTOS_POR_CATEGORIA = 20         # cada categoria diferente vale 20 de diversidade
-DIVERSIDADE_MAXIMA = 100
-DIVERSIDADE_BAIXA = 40            # a partir daqui (ou abaixo) a barra fica vermelha
+    novo_historico = list(historico)
+    novo_historico.append(categoria)
 
-# ---------------- Velocidade (modo vício) ----------------
-# Cada item: (diversidade mínima, casas por segundo).
-# Lido de cima para baixo: o primeiro que a diversidade alcançar é o usado.
-VELOCIDADES = [
-    (60, 8),
-    (40, 11),
-    (0, 14),
-]
-MILISSEGUNDOS_POR_SEGUNDO = 1000
-INTERVALO_INICIAL_MS = MILISSEGUNDOS_POR_SEGUNDO // 8   # 125 ms por passo
-INTERVALO_MINIMO_MS = 60          # limite para o jogo não ficar injogável
+    return novos_pesos, novo_historico
 
-# ---------------- Cores da interface ----------------
-BRANCO = (255, 255, 255)
-PRETO = (0, 0, 0)
-CINZA = (212, 212, 212)
-COR_FUNDO = (24, 24, 32)
-COR_GRID = (36, 36, 48)
-COR_PAREDE = (90, 90, 110)
-COR_COBRA = (120, 200, 80)
-COR_CABECA = (200, 255, 120)
-COR_PAINEL = (15, 15, 20)
-COR_TEXTO = (235, 235, 235)
-COR_BARRA_OK = (46, 204, 113)
-COR_BARRA_BAIXA = (231, 76, 60)
-COR_FORA_DA_BOLHA = (255, 255, 255)
 
-# ---------------- Mapa ----------------
-CARACTERE_PAREDE = "#"
-CARACTERE_LIVRE = "."
-CARACTERE_INICIO = "S"
-CARACTERE_PORTA = "P"
+def escolher_categoria(pesos, sorteio):
+    """Escolhe uma categoria com chance proporcional ao peso.
 
-# ---------------- Porta e fases ----------------
-DIVERSIDADE_PORTA = 60            # a porta só abre com diversidade igual ou maior que isto
-COR_PORTA_ABERTA = (46, 204, 113)     # verde
-COR_PORTA_FECHADA = (231, 76, 60)     # vermelho
+    `sorteio` é um número entre 0 e 1 (ex.: random.random()).
+    Cada categoria ocupa uma "faixa" do tamanho do seu peso; a faixa onde
+    o sorteio cair é a categoria escolhida.
+    """
+    total = sum(pesos.values())
+    alvo = sorteio * total
 
-# ---------------- Arquivos ----------------
-CAMINHO_RECORDE = "data/recorde.txt"
-CAMINHO_FASE_1 = "data/fase1.txt"
-CAMINHOS_FASES = ["data/fase1.txt", "data/fase2.txt"]   # em ordem: a última fase dá a vitória
-CAMINHO_SPRITES = "assets/imagens/spritesheet.bmp"
+    acumulado = 0
+    for categoria, peso in pesos.items():
+        acumulado = acumulado + peso
+        if alvo < acumulado:
+            return categoria
+
+    # Se o sorteio for exatamente 1, cai aqui: devolve a última categoria.
+    return list(pesos.keys())[-1]
+
+
+def categoria_menor_peso(pesos):
+    """Devolve a categoria com o menor peso (a "fora da bolha")."""
+    menor = None
+    for categoria, peso in pesos.items():
+        if menor is None or peso < pesos[menor]:
+            menor = categoria
+    return menor
+
+
+def categoria_favorita(pesos):
+    """Devolve a categoria com o maior peso (o que o algoritmo "acha" que você gosta)."""
+    maior = None
+    for categoria, peso in pesos.items():
+        if maior is None or peso > pesos[maior]:
+            maior = categoria
+    return maior
+
+
+def porcentagem_categoria(pesos, categoria):
+    """Devolve a chance, de 0 a 100, de a próxima comida ser dessa categoria."""
+    total = sum(pesos.values())
+    return round(pesos[categoria] * 100 / total)
+
+
+def calcular_diversidade(historico):
+    """Calcula a diversidade do feed, de 20 a 100.
+
+    Conta as categorias diferentes entre as últimas comidas e multiplica por 20.
+    No começo da partida fica em 100, porque o algoritmo ainda não conhece o jogador.
+    """
+    if len(historico) <= COMIDAS_PARA_CONHECER:
+        return DIVERSIDADE_MAXIMA
+
+    ultimas = historico[-JANELA_DIVERSIDADE:]
+    diferentes = len(set(ultimas))
+    diversidade = diferentes * PONTOS_POR_CATEGORIA
+
+    return min(diversidade, DIVERSIDADE_MAXIMA)
+
+
+def intervalo_por_diversidade(diversidade):
+    """Devolve o tempo entre os passos da cobra, em milissegundos.
+
+    Quanto menor a diversidade, menor o intervalo, ou seja, a cobra fica mais
+    rápida ("modo vício"). Nunca fica abaixo de INTERVALO_MINIMO_MS.
+    """
+    casas_por_segundo = VELOCIDADES[-1][1]
+    for diversidade_minima, velocidade in VELOCIDADES:
+        if diversidade >= diversidade_minima:
+            casas_por_segundo = velocidade
+            break
+
+    intervalo = MILISSEGUNDOS_POR_SEGUNDO // casas_por_segundo
+    return max(intervalo, INTERVALO_MINIMO_MS)
+
+
+def porta_aberta(diversidade):
+    """Retorna se a diversidade atingiu o mínimo para abrir a porta."""
+    return diversidade >= DIVERSIDADE_PORTA
+
+
+def sortear_posicoes(celulas_livres, cobra, quantidade, gerador):
+    """Sorteia posições livres, fora da cobra e sem repetir."""
+    disponiveis = []
+    for celula in celulas_livres:
+        if celula not in cobra:
+            disponiveis.append(celula)
+
+    quantidade = min(quantidade, len(disponiveis))
+    return gerador.sample(disponiveis, quantidade)
+
+
+def gerar_comidas(pesos, celulas_livres, cobra, gerador=random):
+    """Gera as 3 comidas da tela.
+
+    - 2 comidas escolhidas pelos pesos (tendem a repetir o gosto do jogador);
+    - 1 comida "fora da bolha", da categoria de menor peso.
+
+    `gerador` é quem sorteia os números. No jogo é o módulo random; nos testes
+    usamos random.Random(semente) para o resultado ser sempre o mesmo.
+    """
+    categorias = []
+    for _ in range(QUANTIDADE_COMIDAS_ALGORITMO):
+        categorias.append(escolher_categoria(pesos, gerador.random()))
+    categorias.append(categoria_menor_peso(pesos))
+
+    posicoes = sortear_posicoes(celulas_livres, cobra, len(categorias), gerador)
+
+    comidas = []
+    for indice in range(len(posicoes)):
+        comida = {
+            "categoria": categorias[indice],
+            "posicao": posicoes[indice],
+            "fora_da_bolha": indice == len(categorias) - 1,
+        }
+        comidas.append(comida)
+
+    return comidas
